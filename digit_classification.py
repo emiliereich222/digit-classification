@@ -24,3 +24,23 @@ def one_hot(y, num_classes = 10):
 y_train_onehot = one_hot(y_train)
 y_test_onehot = one_hot(y_test)
 
+#Defining nueral network architecture 
+#initialize parameters
+def initialize_parameters():
+    np.random.seed(42)
+    W1 = np.random.randn(128, 784) * 0.1 #Connects the input layer to the hidden layer
+    b1 = np.zeros((128, 1)) #hidden layer's bias
+    W2 = np.random.randn(10, 128) * 0.1 #Connects the hidden layer to the output later
+    b2 = np.zeros((10, 1)) #output layer's bias
+    return W1, b1, W2, b2
+
+#activation functions - 
+# ReLU for the hidden layer
+def relu(Z): 
+    return np.maximum(0, Z)
+#Softmax for the output layer
+def softmax(Z):
+    Z_exp = np.exp(Z - np.max(Z, axis=0, keepdims=True))
+    return Z_exp / np.sum(Z_exp, axis=0, keepdims=True)
+
+
