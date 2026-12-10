@@ -66,7 +66,7 @@ def compute_loss(A2, Y):
     return -np.sum(Y * np.log(A2.T + 1e-8)) / m
 
 #back propagation
-def back_propagation(X, Y, Z1, A1, A2, W2):
+def back_pass(X, Y, Z1, A1, A2, W2):
     m = X.shape[0]
 
     #gradient at the output layer 
@@ -90,4 +90,37 @@ def update_parameters(weight1, bias1, weight2, bias2, dWeight1, dBias1, dWeight2
     bias1 -= alpha * dBias1
     weight2 -= alpha * dWeight2
     bias2 -= alpha * dBias2
+    return weight1, bias1, weight2, bias2
 
+#training the nueral network 
+def train(X_train, y_train_onehot, epochs=20, alpha=0.01, batch_size=64):
+    weight1, bias1, weight2, bias2 = initialize_parameters()
+
+    for epoch in range(epochs):
+        #shuffle training data
+        permutation = np.random.permutation(X_train.shape[0])
+        X_shuffled = X_train[permutation]
+        y_shuffled = y_train_onehot[permutation]
+
+        #process data in mini-batches 
+        for i in range(0, X_train.shape[0], batch_size):
+            X_batch = X_shuffled[i:i+batch_size]
+            y_batch = y_shuffled[i:i+batch_size]
+
+            #forward propagation
+            Z1, A1, Z2, A2 = forward_pass(X_batch, weight1, bias1, weight2, bias2)
+
+            #compute the loss
+            loss = compute_loss(A2, y_batch)
+
+            #Backpropagation
+            dWeight1, dBias1, dWeight2, dBias2 = back_pass(X_batch, y_batch, Z1, A1, A2, weight2)
+
+            #update parameters using gradient descent
+            weight1, bias1, weight2, bias2 = update_parameters(weight1, bias1, weight2, bias2, dWeight1, dBias1, dWeight2, dBias2, alpha)
+
+        #display the loss at the end of each epoch
+        print(f"Epoch {epoch + 1}/{epochs}, Loss: {loss:.4f}")
+    return weight1, bias1, weight2, bias2
+
+W1, b1, W2, b2, = train(X_train, y_train_onehot)
