@@ -44,3 +44,50 @@ def softmax(Z):
     return Z_exp / np.sum(Z_exp, axis=0, keepdims=True)
 
 
+#forward propagation
+def forward_pass(X, weight1, bias1, weight2, bias2):
+    #Hidden layer 
+    #linear transformation
+    Z1 = np.dot(weight1, X.T) + bias1 # z = W1X1 + X2X2 + ... + WnXn + bias
+    #activation - introduces non linearity
+    A1 = relu(Z1)
+
+    #output layer computation
+    Z2 = np.dot(weight2, A1) + bias2
+    A2 = softmax(Z2)
+
+    return Z1, A1, Z2, A2
+
+#loss computation
+#calculates the different between the actual values 
+# and the expected probability distribution
+def compute_loss(A2, Y):
+    m = Y.shape[0]
+    return -np.sum(Y * np.log(A2.T + 1e-8)) / m
+
+#back propagation
+def back_propagation(X, Y, Z1, A1, A2, W2):
+    m = X.shape[0]
+
+    #gradient at the output layer 
+    #difference between the predicition and the true labels
+    dZ2 = A2 - Y.T #calculates the error
+    dWeight2 = np.dot(dZ2, A1.T) / m
+    dBias2 = np.sum(dZ2, axis=1, keepdims=True) / m
+
+    #gradient at the hidden layer 
+    #backpropagate error, multipled by the derivative of the ReLU
+    dZ1 = np.dot(W2.T, dZ2) * (Z1 > 0) 
+    dWeight1 = np.dot(dZ1, X) / m
+    dBias1 = np.sum(dZ1, axis=1, keepdims=True) / m
+
+    return dWeight1, dBias1, dWeight2, dBias2
+
+#update the parameters 
+#alpha = learning rate (how big of step)
+def update_parameters(weight1, bias1, weight2, bias2, dWeight1, dBias1, dWeight2, dBias2, alpha):
+    weight1 -= alpha * dWeight1
+    bias1 -= alpha * dBias1
+    weight2 -= alpha * dWeight2
+    bias2 -= alpha * dBias2
+
