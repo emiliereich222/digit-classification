@@ -124,3 +124,17 @@ def train(X_train, y_train_onehot, epochs=20, alpha=0.01, batch_size=64):
     return weight1, bias1, weight2, bias2
 
 W1, b1, W2, b2, = train(X_train, y_train_onehot)
+
+#prediction function
+def predict(X, weight1, bias1, weight2, bias2):
+    _, _, _, A2 = forward_pass(X, weight1, bias1, weight2, bias2)
+    return np.argmax(A2, axis=0)
+
+#accuracy calculation
+def accuracy(y_true, y_pred):
+    return np.mean(y_true == y_pred)
+
+#testing the model
+y_pred_test = predict(X_test, W1, b1, W2, b2)
+test_accuracy = accuracy(y_test, y_pred_test)
+print(f"Test Accuracy: {test_accuracy * 100:.2f}%")
